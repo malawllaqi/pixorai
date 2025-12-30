@@ -46,7 +46,8 @@
       },
       "nursery": { "noLeakedRender": "off", "noShadow": "off" },
       "suspicious": {
-        "useAwait": "off"
+        "useAwait": "off",
+        "noArrayIndexKey": "off"
       },
       "a11y": {
         "noSvgWithoutTitle": "off",

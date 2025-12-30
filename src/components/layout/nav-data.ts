@@ -22,8 +22,8 @@ export const userMenuItems = [
 		title: "user-menu.account-settings",
 		href: "/dashboard/account",
 	},
-	{
-		title: "user-menu.logout",
-		href: "/logout",
-	},
+	// {
+	// 	title: "user-menu.logout",
+	// 	href: "/logout",
+	// },
 ];

@@ -1,29 +1,64 @@
-import { experimental_generateImage as generateImage } from "ai";
-
+import { ORPCError } from "@orpc/client";
+import { generateText } from "ai";
 import { z } from "zod";
+import type { ProviderOpts } from "@/lib/types";
+import { models } from "@/modules/image/models";
 import { protectedProcedure } from "../orpc";
 
 const create = protectedProcedure
 	.input(
 		z.object({
 			prompt: z.string(),
+			model: z.object({
+				provider: z.string(),
+				value: z.string(),
+			}),
+			aspectRatio: z.string().default("16:9"),
 		})
 	)
 	.handler(async ({ input }) => {
-		const { image } = await generateImage({
-			model: "google/imagen-4.0-generate",
-			// model: openai.image("dall-e-3"),
-			prompt: input.prompt,
-			size: "1024x1024",
+		const model = models.find((m) => m.value === input.model.value);
+		if (!model) {
+			throw new ORPCError("BAD_REQUEST", { message: "Model is not supported" });
+		}
+
+		const options = getProviderOpts({
+			provider: input.model.provider,
+			opts: {
+				aspectRatio: input.aspectRatio,
+				// quality: "1k",
+			},
 		});
 
-		return {
-			base64: image.base64,
-			uint8Array: image.uint8Array,
-			mediaType: image.mediaType,
-		};
+		const result = await generateText({
+			model: model.value,
+			providerOptions: options ? { ...options } : {},
+			prompt: input.prompt,
+			// size: "1024x1024",
+		});
+
+		const images = result.files;
+
+		return images;
 	});
 
 export const imageRouter = {
 	create,
 };
+
+export function getProviderOpts({ provider, opts }: ProviderOpts) {
+	switch (provider) {
+		case "google":
+			return {
+				google: {
+					imageConfig: {
+						aspectRatio: opts.aspectRatio,
+						// imageSize: opts.quality,
+					},
+				},
+			};
+
+		default:
+			return null;
+	}
+}

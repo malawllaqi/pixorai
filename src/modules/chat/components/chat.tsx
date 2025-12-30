@@ -3,6 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { eventIteratorToUnproxiedDataStream } from "@orpc/client";
 import { CopyIcon, GlobeIcon, RefreshCcwIcon } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Conversation,
 	ConversationContent,
@@ -50,6 +51,8 @@ import {
 	SourcesTrigger,
 } from "@/components/ai-elements/sources";
 import { client } from "@/lib/client";
+import type { ChatMessage } from "@/server/routers/chat";
+import { ChatEmptyState } from "./chat-empty";
 
 const models = [
 	{
@@ -62,10 +65,11 @@ const models = [
 	},
 ];
 export const ChatBot = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState("");
 	const [model, setModel] = useState<string>(models[0].value);
 	const [webSearch, setWebSearch] = useState(false);
-	const { messages, sendMessage, status, regenerate } = useChat({
+	const { messages, sendMessage, status, regenerate } = useChat<ChatMessage>({
 		transport: {
 			async sendMessages(options) {
 				return eventIteratorToUnproxiedDataStream(
@@ -104,10 +108,13 @@ export const ChatBot = () => {
 		setInput("");
 	};
 	return (
-		<div className="relative mx-auto size-full h-[calc(100vh-4rem)] max-w-4xl p-6">
+		// <div className="relative mx-auto size-full h-[calc(100vh-4rem)] max-w-4xl p-6">
+		// <div className="relative mx-auto size-full h-screen max-w-4xl p-6">
+		<div className="relative size-full h-screen">
 			<div className="flex h-full flex-col">
 				<Conversation className="h-full">
-					<ConversationContent>
+					{messages.length < 1 ? <ChatEmptyState /> : null}
+					<ConversationContent className="mx-auto max-w-4xl p-6">
 						{messages.map((message) => (
 							<div key={message.id}>
 								{message.role === "assistant" &&
@@ -178,6 +185,69 @@ export const ChatBot = () => {
 													<ReasoningContent>{part.text}</ReasoningContent>
 												</Reasoning>
 											);
+										case "tool-generateImage":
+											switch (part.state) {
+												case "input-streaming":
+													return (
+														<div
+															className="mt-1 mb-2 rounded border border-zinc-700 bg-zinc-800/50 p-2"
+															key={`${message.id}-${i}`}
+														>
+															<div className="text-sm text-zinc-500">
+																Receiving image generation request...
+															</div>
+															<pre className="mt-1 text-xs text-zinc-600">
+																{JSON.stringify(part.input, null, 2)}
+															</pre>
+														</div>
+													);
+
+												case "input-available":
+													return (
+														<div
+															className="mt-1 mb-2 rounded border border-zinc-700 bg-zinc-800/50 p-2"
+															key={`${message.id}-${i}`}
+														>
+															<div className="text-sm text-zinc-400">
+																Generating image for: {part.input.prompt}
+															</div>
+														</div>
+													);
+
+												case "output-available":
+													console.log(part);
+													return (
+														<div
+															className="mt-1 mb-2 rounded border border-zinc-700 bg-zinc-800/50 p-2"
+															key={`${message.id}-${i}`}
+														>
+															<div>
+																<img
+																	alt="Generated"
+																	height={500}
+																	src={`data:image/png;base64,${part.output}`}
+																	width={500}
+																/>
+															</div>
+														</div>
+													);
+
+												case "output-error":
+													console.log(part);
+													return (
+														<div
+															className="mt-1 mb-2 rounded border border-zinc-700 bg-zinc-800/50 p-2"
+															key={`${message.id}-${i}`}
+														>
+															<div className="text-red-400 text-sm">
+																Error: {part.errorText}
+															</div>
+														</div>
+													);
+
+												default:
+													return null;
+											}
 										default:
 											return null;
 									}
@@ -189,7 +259,7 @@ export const ChatBot = () => {
 					<ConversationScrollButton />
 				</Conversation>
 				<PromptInput
-					className="mt-4"
+					className="mx-auto mt-4 max-w-4xl p-6"
 					globalDrop
 					multiple
 					onSubmit={handleSubmit}
@@ -202,6 +272,7 @@ export const ChatBot = () => {
 					<PromptInputBody>
 						<PromptInputTextarea
 							onChange={(e) => setInput(e.target.value)}
+							placeholder={t("chat:input.placeholder")}
 							value={input}
 						/>
 					</PromptInputBody>
@@ -218,7 +289,7 @@ export const ChatBot = () => {
 								variant={webSearch ? "default" : "ghost"}
 							>
 								<GlobeIcon size={16} />
-								<span>Search</span>
+								<span>{t("chat:input.search")}</span>
 							</PromptInputButton>
 							<PromptInputSelect
 								onValueChange={(value) => {

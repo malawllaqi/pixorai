@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronUp, SettingsIcon, User } from "lucide-react";
+import { ChevronUp, Palette, SettingsIcon, User } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuPortal,
+	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -20,7 +26,7 @@ import {
 } from "@/components/ui/sidebar";
 import { appConfig } from "@/lib/site";
 import type { CurrentUserProps } from "@/lib/types";
-import LogoutBtn from "@/modules/auth/components/logout-btn";
+import { LogoutBtn } from "@/modules/auth/components/logout-btn";
 import { Icons } from "../icons";
 import { Separator } from "../ui/separator";
 import { UserAvatar } from "../user-avatar";
@@ -29,6 +35,7 @@ import { navItems, userMenuItems } from "./nav-data";
 type AppSidebarProps = {} & CurrentUserProps;
 export function AppSidebar({ currentUser }: AppSidebarProps) {
 	const { t } = useTranslation(["layout"]);
+	const { setTheme } = useTheme();
 
 	return (
 		<Sidebar collapsible="icon">
@@ -112,23 +119,42 @@ export function AppSidebar({ currentUser }: AppSidebarProps) {
 								side="bottom"
 								sideOffset={4}
 							>
+								<DropdownMenuSub>
+									<DropdownMenuSubTrigger className="flex items-center gap-2">
+										<Palette className="size-4" /> Theme
+									</DropdownMenuSubTrigger>
+									<DropdownMenuPortal>
+										<DropdownMenuSubContent>
+											<DropdownMenuItem onClick={() => setTheme("light")}>
+												Light
+											</DropdownMenuItem>
+											<DropdownMenuItem onClick={() => setTheme("dark")}>
+												Dark
+											</DropdownMenuItem>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem onClick={() => setTheme("system")}>
+												System
+											</DropdownMenuItem>
+										</DropdownMenuSubContent>
+									</DropdownMenuPortal>
+								</DropdownMenuSub>
 								{userMenuItems.map((item) => (
 									<DropdownMenuItem asChild key={item.href}>
-										{item.title === "user-menu.logout" ? (
-											<LogoutBtn />
-										) : (
-											<Link className="flex items-center gap-2" to={item.href}>
-												{item.title === "user-menu.profile" && (
-													<User className="size-4" />
-												)}
-												{item.title === "user-menu.account-settings" && (
-													<SettingsIcon className="size-4" />
-												)}
-												{t(item.title)}
-											</Link>
-										)}
+										<Link className="flex items-center gap-2" to={item.href}>
+											{item.title === "user-menu.profile" && (
+												<User className="size-4" />
+											)}
+											{item.title === "user-menu.account-settings" && (
+												<SettingsIcon className="size-4" />
+											)}
+											{t(item.title)}
+										</Link>
 									</DropdownMenuItem>
 								))}
+								<DropdownMenuSeparator />
+								<DropdownMenuItem asChild>
+									<LogoutBtn className="font-normal" />
+								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</SidebarMenuItem>

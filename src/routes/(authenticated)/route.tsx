@@ -1,7 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { LocalSwitcher } from "@/components/local-switcher";
-import { Separator } from "@/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
@@ -31,7 +29,7 @@ function RouteComponent() {
 		<SidebarProvider>
 			<AppSidebar currentUser={currentUser} />
 			<SidebarInset>
-				<header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-sidebar transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+				{/* <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-sidebar transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
 					<div className="flex items-center gap-2 px-4">
 						<SidebarTrigger className="-ml-1" />
 						<Separator className="mr-2 h-4" orientation="vertical" />
@@ -39,9 +37,12 @@ function RouteComponent() {
 							<LocalSwitcher />
 						</div>
 					</div>
-				</header>
-				<main className="flex h-[calc(100vh-4rem)]">
-					<div className="flex-1 px-10 md:px-0">
+				</header> */}
+				<main className="flex h-full">
+					<div className="relative flex-1 px-10 md:px-0">
+						<div className="absolute top-2 left-2 z-10">
+							<SidebarTrigger className="ml-auto" />
+						</div>
 						<Outlet />
 					</div>
 				</main>

@@ -12,3 +12,11 @@ export type NavItem = {
 export type CurrentUserProps = {
 	currentUser: Session["user"];
 };
+
+export type ProviderOpts = {
+	provider: string;
+	opts: {
+		aspectRatio: string;
+		quality?: string;
+	};
+};
